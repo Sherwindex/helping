@@ -247,9 +247,12 @@ setupGame() {
         wait 1;
     }
 
-    level thread clock();
+    level.seconds = 0;
+    level.minutes = 0;
+    level.hours = 0;
     waitFrame();
     success = loadSaveGame();
+    level thread clock();
     if(!success) {
         signalSetSessionToken();
     }
@@ -737,9 +740,6 @@ createEndGameHud(text,i) {
 
 clock() {
     level endon("game_over");
-    level.seconds = 0;
-    level.minutes = 0;
-    level.hours = 0;
     wait 2;
     while(1) {
         wait 1;
@@ -954,13 +954,20 @@ killChickens() {
 }
 
 getSurvivedTimeText() {
-    if(level.hours == 0) hours = "00";
-    else hours = "0" + level.hours;
-    if(level.minutes < 10) minutes = "0" + level.minutes;
-    else minutes = level.minutes;
-    if(level.seconds < 10) seconds = "0" + level.seconds;
-    else seconds = level.seconds;
-    return (hours + ":" + minutes + ":" + seconds);
+    hours = level.hours;
+    minutes = level.minutes;
+    seconds = level.seconds;
+    if(hours < 10) hoursStr = "0" + hours;
+    else hoursStr = "" + hours;
+    if(minutes < 10) minutesStr = "0" + minutes;
+    else minutesStr = "" + minutes;
+    if(seconds < 10) secondsStr = "0" + seconds;
+    else secondsStr = "" + seconds;
+    return (hoursStr + ":" + minutesStr + ":" + secondsStr);
+}
+
+getTimeSaveValue() {
+    return ((level.hours * 3600) + (level.minutes * 60) + level.seconds);
 }
 
 getLevelText() {
@@ -1091,6 +1098,8 @@ saveGame() {
             ";
             data += "time: " + getSurvivedTimeText() + ";
             ";
+            data += "timeseconds: " + getTimeSaveValue() + ";
+            ";
             data += "zombiemode: " + getDvar("zombiemode") + ";
             ";
             data += player getDetailedPlayerWeaponInfo(data);
@@ -1220,12 +1229,10 @@ loadSaveGame() {
     round = int(getSaveValue(saveData, "round"))-1;
     setDvar("round", getDvarInt("round"));
     level.round = round;
-    timeText = getTimeValue(saveData, "time");
-    if(!isDefined(timeText)) return false;
-    timeText = strTok(timeText, ":");
-    level.hours = int(timeText[0]);
-    level.minutes = int(timeText[1]);
-    level.seconds = int(timeText[2]);
+    totalSeconds = int(getSaveValue(saveData, "timeseconds"));
+    level.hours = int(totalSeconds / 3600);
+    level.minutes = int((totalSeconds % 3600) / 60);
+    level.seconds = int(totalSeconds % 60);
     return true;
 }
 
