@@ -31,8 +31,8 @@
 
 init_afkAnticheat()
 {
-    SetDvarIfUninitialized("scr_zm_afkwarntime", 36);
-    SetDvarIfUninitialized("scr_zm_afkkilltime", 60);
+    SetDvarIfUninitialized("scr_zm_afkwarntime", 90);
+    SetDvarIfUninitialized("scr_zm_afkkilltime", 213);
     SetDvarIfUninitialized("scr_zm_afkcheckinterval", 5);
     SetDvarIfUninitialized("scr_zm_afkmovethreshold", 100);
 
